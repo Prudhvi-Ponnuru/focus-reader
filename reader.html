@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Reader</title>
+<style>
+:root{color-scheme:dark;--bg:#10141a;--panel:#181e27;--border:#323b48;--text:#f2f4f8;--muted:#a7b1c0;--accent:#ff5964}
+*{box-sizing:border-box}body{margin:0;background:transparent;color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--border);background:#232b36;color:var(--text);border-radius:10px;min-height:43px;padding:9px 12px;font-weight:600}button:hover{background:#303a49}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.45;cursor:not-allowed}button[aria-pressed=true]{background:#34252c;border-color:var(--accent);color:#ffd8dc}input[type=range]{width:100%;margin:8px 0;accent-color:var(--accent);cursor:pointer}input[type=number],select{background:#151b23;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 9px}input[type=number]{width:85px;text-align:right}select{max-width:100%;width:100%}.shell{width:min(100%,408px);margin:6px auto 0;padding:0 2px}.reader{width:100%;aspect-ratio:1;position:relative;background:radial-gradient(ellipse at center,#1d2530,#141a22 73%);border:1px solid var(--border);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px 14px 18px}.top,.bottom{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px}.docname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:67%}.mode{font-weight:600;white-space:nowrap}.wordline{position:absolute;top:50%;left:12px;right:12px;transform:translateY(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;line-height:1.15;font-weight:650;letter-spacing:0;font-size:54px;white-space:pre}.wordline .left{text-align:right;overflow:visible}.wordline .right{text-align:left;overflow:visible}.pivot{color:var(--accent);position:relative;display:inline-block;text-align:center;min-width:.05em}.pivot::before,.pivot::after{content:"";position:absolute;width:2px;height:12px;background:#7b889a;left:50%;transform:translateX(-50%);border-radius:2px}.pivot::before{bottom:calc(100% + 13px)}.pivot::after{top:calc(100% + 13px)}.reader-tip{position:absolute;top:calc(50% + 68px);font-size:11px;color:var(--muted);left:0;right:0;text-align:center;letter-spacing:.02em}.bottom{align-items:flex-end}.progress-text{font-variant-numeric:tabular-nums}.controls{margin-top:12px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:15px 15px 13px}.group{margin-bottom:15px}.label-row{display:flex;justify-content:space-between;align-items:center;gap:10px}.label-row label{font-weight:650}.sub{font-size:12px;color:var(--muted)}.speed-val{display:flex;gap:5px;align-items:center}.transport{display:grid;grid-template-columns:1fr 1fr 2fr 1fr 1fr;gap:7px;margin-top:11px}.transport button{padding:8px 5px;white-space:nowrap}.transport .primary{background:var(--accent);border-color:var(--accent);color:#1a0d11;font-weight:800}.transport .primary:hover{background:#ff8189}.lower{display:flex;gap:8px;margin-top:10px}.lower button{flex:1}.voice-options{margin-top:10px}.voice-options[hidden]{display:none}.voice-options label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.voice-options p{margin:6px 0 0;color:var(--muted);font-size:12px}.notice{font-size:12px;color:var(--muted);margin:9px 0 0;min-height:18px;overflow-wrap:anywhere}.keys{font-size:11px;text-align:center;color:var(--muted);margin:12px 0 8px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.progress-line{height:5px;border-radius:10px;background:#333d4a;width:100%;position:absolute;left:0;bottom:0;overflow:hidden}.progress-fill{height:100%;background:var(--accent);width:0%}@media(max-width:355px){.controls{padding:12px 10px}.transport{gap:4px}.transport button{font-size:12px}.reader{border-radius:16px}.reader-tip{top:calc(50% + 58px)}}
+
+/* V2: explicit layout choices and an uncluttered, viewport-centered desktop stage. */
+.layoutbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}.layoutbuttons{display:flex;gap:4px;padding:3px;border:1px solid var(--border);background:#161c24;border-radius:12px}.layoutbuttons button{min-height:36px;padding:6px 13px;border:0;background:transparent;font-size:13px}.layoutbuttons button[aria-pressed=true]{background:#34404e;color:#fff}.fullscreen-button{min-height:36px;font-size:12px;padding:6px 10px}.ratebox{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:9px 10px;border-radius:8px;background:#10161e;font-size:12px;color:var(--muted)}.ratebox strong{color:var(--text);font-size:15px;font-variant-numeric:tabular-nums}.ratebox[data-status=slow] strong{color:#ffba84}.ratebox[data-status=ok] strong{color:#a9dfc2}.ratebox span:first-child{max-width:68%}.mode-details{font-size:11px;margin:6px 0 0;color:var(--muted)}.desktop-only{display:none}.reader-tip{pointer-events:none}.reader:focus{outline:none}.reader .bottom{position:absolute;bottom:17px;left:14px;right:14px;width:auto}.shell.desktop{width:100%;max-width:none;margin:0;padding:0;min-height:100vh;position:relative;background:#10141a;overflow:hidden}.desktop .layoutbar{position:absolute;z-index:5;top:12px;left:24px;right:24px;margin:0}.desktop .reader{border:0;border-radius:0;aspect-ratio:auto;height:100vh;min-height:560px;padding:0;background:radial-gradient(ellipse at center,#1b2430 0%,#10141a 70%)}.desktop .reader .top{position:absolute;top:68px;left:32px;right:32px;width:auto}.desktop .wordline{left:24px;right:24px}.desktop .reader-tip{top:calc(50% + clamp(95px,13vh,135px))}.desktop .pivot::before,.desktop .pivot::after{height:15px}.desktop .reader .bottom{bottom:10px;left:32px;right:32px}.desktop .controls{position:absolute;z-index:3;bottom:41px;left:50%;transform:translateX(-50%);width:min(980px,calc(100% - 48px));margin:0;padding:13px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:#181e27eF;box-shadow:0 12px 40px #0005}.desktop .controls .group{margin:0}.desktop .keys{display:none}.desktop .desktop-only{display:inline-flex;align-items:center;justify-content:center}.desktop .notice{min-height:0;margin:5px 0 0}.desktop .voice-options p{display:none}.desktop .voice-options{margin-top:6px}.desktop .voice-options select{padding:5px 8px}.desktop .transport{margin-top:4px}.desktop .lower{margin-top:6px}.desktop .controls button{min-height:36px}.desktop .reader .progress-line{height:4px}.desktop.focus-only .controls{display:none}.desktop.focus-only .reader-tip{display:none}.desktop.focus-only .reader .top{opacity:0}.desktop.focus-only .reader .bottom{opacity:0}.desktop.focus-only .progress-line{opacity:.3}.desktop.focus-only .layoutbar{opacity:.18;transition:opacity .15s}.desktop.focus-only .layoutbar:hover,.desktop.focus-only .layoutbar:focus-within{opacity:1}.desktop .layout-actions{display:flex;gap:6px}.shell:fullscreen{width:100%;max-width:none;height:100%;margin:0;padding:0;background:#10141a;overflow:auto}.shell:fullscreen.desktop .reader{height:100%;min-height:100vh}.shell:fullscreen:not(.desktop){display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;overflow:auto}.shell:fullscreen:not(.desktop) .reader,.shell:fullscreen:not(.desktop) .controls,.shell:fullscreen:not(.desktop) .layoutbar{width:min(100%,408px)}.shell:fullscreen:not(.desktop) .reader{flex-shrink:0}.desktop .wordline{z-index:2}.desktop .controls .notice{max-width:100%}
+@media(max-height:700px){.desktop .controls{bottom:28px;padding:8px 12px;gap:10px}.desktop .controls .mode-details,.desktop .controls .voice-options,.desktop .controls .notice{display:none}.desktop .reader-tip{display:none}.desktop .reader .top{top:60px}.desktop .ratebox{margin-top:3px;padding:4px 8px}.desktop .group input[type=range]{margin:4px 0}.desktop .reader{min-height:0}.desktop .controls button{min-height:30px;font-size:12px}.desktop .reader .bottom{bottom:6px}}
+@media(max-width:680px){.desktop .layoutbar{left:10px;right:10px}.desktop .layoutbuttons button{padding:5px 8px}.desktop .fullscreen-button{padding:5px 7px}.desktop .controls{width:calc(100% - 20px);grid-template-columns:1fr;gap:8px;bottom:32px}.desktop .reader .top{left:14px;right:14px}.desktop .reader .bottom{left:14px;right:14px}.desktop .controls .notice,.desktop .controls .mode-details{display:none}.desktop .reader-tip{display:none}.desktop .controls .group input[type=range]{margin:4px 0}.desktop .controls .ratebox{padding:4px 8px}.desktop .controls .group .sub{font-size:11px}.desktop .controls .voice-options{display:none}.desktop .controls button{min-height:32px}.desktop .controls .transport{margin-top:4px}.desktop .controls .lower{margin-top:5px}}
+
+/* V3 source preview: separate from the absolute, centered word stage. */
+[hidden]{display:none!important}.layout-actions{display:flex;gap:6px;align-items:center}.preview-toggle{white-space:nowrap}.source-panel{border:1px solid var(--border);background:#181e27;border-radius:15px;padding:10px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden}.source-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:27px}.source-label{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}.source-label strong{font-size:12px;color:var(--text)}.source-label span{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.source-nav{display:flex;gap:4px;flex-shrink:0}.source-nav button{min-height:27px;padding:2px 8px;font-size:12px;border-radius:6px}.source-body{display:grid;grid-template-columns:minmax(90px,32%) minmax(0,1fr);gap:12px;min-height:0;height:176px}.source-page{position:relative;display:flex;justify-content:center;align-items:center;min-width:0;min-height:0;overflow:hidden;background:#10161d;border-radius:7px}.page-paper{position:relative;flex-shrink:0;overflow:hidden;box-shadow:0 1px 8px #0008}.page-paper img{width:100%;height:100%;display:block}.page-highlight{position:absolute;background:#ff596440;border:1.5px solid #f54957;border-radius:2px;pointer-events:none;box-shadow:0 0 0 1px #fff8}.page-text{background:#f3f1eb;color:#333;width:100%;height:100%;overflow:auto;padding:8px;font:10px/1.35 system-ui,sans-serif;overscroll-behavior:contain}.page-text p{margin:0 0 5px;overflow-wrap:anywhere;padding:3px;border-left:2px solid transparent}.page-text p.current{background:#ffb5b5;border-left-color:#d53242}.passage-panel{display:flex;flex-direction:column;gap:5px;min-height:0;min-width:0}.passage-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}.passage-caption span:last-child{color:#ff9ba1}.passage-text{position:relative;flex:1;min-height:0;overflow:auto;background:#10161d;border-radius:7px;padding:9px 12px;font-size:17px;line-height:1.65;color:#e7eaf0;overflow-wrap:anywhere;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4e5865 transparent}.passage-text .active-word{color:#fff;background:#80333e;border-radius:2px;text-decoration:underline;text-decoration-color:#ff7881;text-decoration-thickness:2px;text-underline-offset:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.passage-text .past-word{color:#aab4c4}.source-foot{font-size:10px;color:var(--muted);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.desktop .source-panel{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:86px;width:min(800px,calc(100% - 48px));height:clamp(118px,calc(50vh - 175px),258px);margin:0;gap:6px}.desktop .source-body{height:auto;flex:1}.desktop .passage-text{font-size:clamp(14px,1.45vw,19px)}.desktop.focus-only .source-panel{display:none}.desktop .source-head{min-height:24px}.desktop .source-foot{font-size:10px}.desktop .source-page{min-width:0}.desktop .source-panel .source-label span{white-space:nowrap}
+@media(max-height:650px){.desktop .source-panel{top:72px;height:clamp(90px,calc(50vh - 150px),175px);padding:7px 9px;gap:4px}.desktop .source-foot{display:none}.desktop .source-body{gap:8px}.desktop .source-head{min-height:23px}.desktop .passage-text{padding:5px 8px;font-size:13px;line-height:1.45}.desktop .passage-caption{font-size:9px}}
+@media(max-width:680px){.desktop .source-panel{width:calc(100% - 20px);top:91px;height:clamp(95px,calc(50vh - 175px),230px)}.desktop .source-label{gap:4px}.layoutbar{flex-wrap:wrap}.desktop .layoutbar{gap:3px}.layout-actions{gap:4px}.preview-toggle{padding:5px 7px}.source-body{grid-template-columns:minmax(75px,31%) minmax(0,1fr);gap:7px}.passage-text{font-size:15px;padding:7px}.source-panel{padding:8px}.source-label{gap:3px}.source-head{gap:3px}.source-nav button{padding:2px 6px}}
+@media(max-height:450px){.desktop .source-panel{top:56px;height:80px}.desktop .source-panel .passage-caption{display:none}.desktop .source-panel .source-head{min-height:19px}.desktop .source-panel .source-nav button{min-height:20px;font-size:10px}.desktop .source-panel .source-label{font-size:10px}.desktop .reader .top{display:none}}
+
+
+.source-dialog{color:var(--text);background:#181e27;border:1px solid var(--border);border-radius:16px;padding:14px;width:min(820px,calc(100% - 24px));max-height:90vh;overflow:auto;box-shadow:0 24px 80px #0009}.source-dialog::backdrop{background:#080b10d9}.source-dialog:not([open]){display:none}.source-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.source-dialog-head button{min-height:32px;padding:5px 12px}.source-dialog-body{display:flex;justify-content:center;align-items:flex-start;overflow:auto;max-height:76vh}.zoom-paper{position:relative;flex-shrink:0;max-width:100%}.zoom-paper img{display:block;max-width:100%;max-height:72vh;width:auto;height:auto}.zoom-text{font-size:16px;line-height:1.65;width:100%;max-width:72ch}.zoom-text p{margin:8px 0;padding:8px;overflow-wrap:anywhere}.zoom-text p.current{background:#50313a;border-left:3px solid var(--accent)}.zoom-text .active-word{color:#fff;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px;background:#80333e}
+</style>
+</head>
+<body>
+<main class="shell" id="shell">
+<div class="layoutbar" aria-label="Display mode">
+  <div class="layoutbuttons" role="group" aria-label="Reader layout"><button id="mobileMode" aria-pressed="true">Mobile mode</button><button id="desktopMode" aria-pressed="false">Desktop mode</button></div>
+  <div class="layout-actions"><button class="fullscreen-button preview-toggle" id="previewToggle" aria-pressed="false" title="Show or hide the synchronized source preview (P)">Source preview</button><button class="fullscreen-button desktop-only" id="focusOnly" aria-pressed="false" title="Hide or show controls (H)">Hide controls</button><button class="fullscreen-button desktop-only" id="fullscreen">Full screen</button></div>
+</div>
+<section class="source-panel" id="sourcePanel" hidden aria-label="Synchronized document source preview">
+  <div class="source-head"><div class="source-label"><strong id="sourceLocation">Source</strong><span id="sourcePassage"></span></div><div class="source-nav"><button id="sourceZoom" title="Pause and enlarge the current source page">Enlarge</button><button id="sourcePrev" aria-label="Jump to previous readable source page" title="Jump to previous readable source page">&larr;</button><button id="sourceNext" aria-label="Jump to next readable source page" title="Jump to next readable source page">&rarr;</button></div></div>
+  <div class="source-body"><div class="source-page" id="sourcePageViewport"><div id="pagePaper" class="page-paper" hidden><img id="pageImage" alt="Original PDF page thumbnail"><div id="pageHighlight" class="page-highlight" hidden></div></div><div id="pageText" class="page-text" hidden></div></div>
+  <div class="passage-panel"><div class="passage-caption"><span>Enlarged active passage</span><span>Following reader</span></div><div class="passage-text" id="passageText" tabindex="0" aria-label="Current source passage"></div></div></div>
+  <div class="source-foot" id="sourceFoot">Live source location &middot; Current word underlined</div>
+</section>
+<section class="reader" id="readerStage" tabindex="0" aria-label="Single-word focus display">
+  <div class="top"><span class="docname" id="docName"></span><span class="mode" id="mode">READY</span></div>
+  <div class="wordline" id="wordline" aria-label="Current word"><span class="left" id="left"></span><span class="pivot" id="pivot"></span><span class="right" id="right"></span></div>
+  <div class="reader-tip">KEEP YOUR EYES ON THE RED LETTER</div>
+  <div class="bottom"><span class="progress-text" id="position">1 / 1</span><span id="remaining">0:00 left</span></div>
+  <div class="progress-line"><div class="progress-fill" id="progressFill"></div></div>
+</section>
+<section class="controls" aria-label="Reader controls">
+  <div class="group">
+    <div class="label-row"><label for="speed">Target reading speed</label><span class="speed-val"><input id="speedNumber" type="number" min="100" max="1000" step="10" value="300" aria-label="Words per minute"><span class="sub">WPM</span></span></div>
+    <input type="range" id="speed" min="100" max="1000" step="10" value="300" aria-label="Reading speed in words per minute">
+    <div class="label-row sub"><span>100 WPM</span><span id="interval">200 ms / word</span><span>1,000 WPM</span></div>
+    <div class="ratebox" id="ratebox"><span id="rateLabel">Actual visual speed</span><strong id="actualRate">&mdash;</strong></div>
+    <p class="mode-details" id="timingDetails">Exact visual pacing. Turn on Voice to follow spoken words instead.</p>
+  </div>
+  <div class="group" style="margin-bottom:0">
+    <div class="label-row"><label for="seek">Document progress</label><span class="sub" id="percent">0%</span></div>
+    <input type="range" id="seek" min="0" max="1" value="0" step="1" aria-label="Jump to word">
+    <div class="transport">
+      <button id="back10" title="Back ten words" aria-label="Back ten words">-10</button>
+      <button id="prev" title="Previous word" aria-label="Previous word">&larr;</button>
+      <button id="play" class="primary" aria-label="Play">&#9654; Play</button>
+      <button id="next" title="Next word" aria-label="Next word">&rarr;</button>
+      <button id="forward10" title="Forward ten words" aria-label="Forward ten words">+10</button>
+    </div>
+    <div class="lower"><button id="reset">&#8634; Restart</button><button id="voice" aria-pressed="false">&#128266; Voice: off</button></div>
+    <div class="voice-options" id="voiceOptions" hidden>
+      <label for="voiceSelect">Narrator voice</label><select id="voiceSelect"><option value="">Browser default</option></select>
+      <p>Voice sync follows actual speech. The app adjusts the requested speech rate and measures word progress; voices may cap their speed. For exact visual WPM, turn Voice off. Remote voices may transmit text.</p>
+    </div>
+    <p class="notice" id="notice" role="status">Visual mode uses the selected word interval. Voice is off.</p>
+  </div>
+</section>
+<p class="keys">Space: play / pause &nbsp; | &nbsp; Left / right: move one word &nbsp; | &nbsp; H: hide controls in desktop mode &nbsp; | &nbsp; P: toggle source preview</p>
+<dialog class="source-dialog" id="sourceDialog" aria-labelledby="zoomTitle"><div class="source-dialog-head"><div><strong id="zoomTitle">Source page</strong><div class="sub">Playback paused for page review</div></div><button id="closeZoom">Close</button></div><div class="source-dialog-body" id="zoomBody"><div class="zoom-paper" id="zoomPaper" hidden><img id="zoomImage" alt="Enlarged source page"><div class="page-highlight" id="zoomHighlight" hidden></div></div><div class="zoom-text" id="zoomText" hidden></div></div></dialog>
+</main>
+<script id="payload" type="application/json">__READER_PAYLOAD__</script>
+<script>
+'use strict';
+const payload=JSON.parse(document.getElementById('payload').textContent);
+const words=payload.words;
+const shell=document.getElementById('shell');
+const $=id=>document.getElementById(id);
+let index=0,wpm=300,playing=false,finished=false,voiceOn=false,mode='READY',run=0,timer=null,watchdog=null,voiceTicker=null,activeUtterance=null,deadline=0,voices=[];
+const synth=window.speechSynthesis;
+const voiceSupported=Boolean(synth&&window.SpeechSynthesisUtterance);
+const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+const measure=document.createElement('canvas').getContext('2d');
+const numberFormat=new Intl.NumberFormat();
+let layout='mobile',focusOnly=false,rateStart=0,rateIndex=0,rateValid=true,observedRate=null,voiceRate=null,voiceWarning='';
+
+// The source index contains ranges, not a duplicate copy of every word.
+// Binary search keeps seeking fast even in very long books.
+const sourcePages=Array.isArray(payload.pages)?payload.pages:[];
+const previewByLayout={mobile:false,desktop:true};
+let pageIndex=-1,passageIndex=-1,activePreviewWord=null,passageWords=[],pageTextBlocks=[];
+function rangeIndex(ranges,position){
+  let lo=0,hi=ranges.length-1;
+  while(lo<=hi){const mid=(lo+hi)>>1,range=ranges[mid];if(position<range.start)hi=mid-1;else if(position>=range.end)lo=mid+1;else return mid;}
+  return -1;
+}
+function keepVisible(container,item){
+  if(!item||!container.clientHeight)return;
+  const top=item.getBoundingClientRect().top-container.getBoundingClientRect().top+container.scrollTop;
+  const bottom=top+item.getBoundingClientRect().height;
+  if(top<container.scrollTop+5)container.scrollTop=Math.max(0,top-8);
+  else if(bottom>container.scrollTop+container.clientHeight-5)container.scrollTop=bottom-container.clientHeight+8;
+}
+function fitPageImage(){
+  const page=sourcePages[pageIndex],view=$('sourcePageViewport');
+  if(!page||!page.image||!view.clientHeight||!view.clientWidth)return;
+  const ratio=Math.min(view.clientWidth/page.width,view.clientHeight/page.height);
+  $('pagePaper').style.width=page.width*ratio+'px';$('pagePaper').style.height=page.height*ratio+'px';
+}
+function syncPreviewVisibility(){
+  const enabled=sourcePages.length>0&&previewByLayout[layout];
+  $('previewToggle').disabled=!sourcePages.length;
+  $('previewToggle').setAttribute('aria-pressed',String(enabled));
+  $('previewToggle').textContent=enabled?'Hide preview':'Source preview';
+  $('sourcePanel').hidden=!enabled||focusOnly;
+  if(enabled&&!focusOnly){renderPreview();fitPageImage();}
+}
+function renderPreview(){
+  if($('sourcePanel').hidden||!sourcePages.length)return;
+  const pi=rangeIndex(sourcePages,index);if(pi<0)return;
+  const page=sourcePages[pi],bi=rangeIndex(page.paragraphs,index);if(bi<0)return;
+  if(pi!==pageIndex){
+    pageIndex=pi;passageIndex=-1;pageTextBlocks=[];
+    $('sourceLocation').textContent=page.label;
+    $('sourcePrev').disabled=pi===0;$('sourceNext').disabled=pi===sourcePages.length-1;
+    $('pagePaper').hidden=!page.image;$('pageText').hidden=!!page.image;
+    $('pageHighlight').hidden=true;
+    if(page.image){$('pageText').replaceChildren();$('pageImage').src=page.image;fitPageImage();$('sourceFoot').textContent='Original PDF page thumbnail · highlighted source block · current word underlined';}
+    else{
+      $('pageImage').removeAttribute('src');
+      const fragment=document.createDocumentFragment();
+      for(const b of page.paragraphs){const p=document.createElement('p');p.textContent=words.slice(b.start,b.end).join(' ');pageTextBlocks.push(p);fragment.append(p);}
+      $('pageText').replaceChildren(fragment);$('pageText').scrollTop=0;
+      $('sourceFoot').textContent=page.label.startsWith('Page ')?'Extracted page text · original thumbnail unavailable':'Extracted text preview · original page layout not reproduced';
+    }
+  }
+  if(bi!==passageIndex){
+    passageIndex=bi;const block=page.paragraphs[bi];
+    $('sourcePassage').textContent='Passage '+(bi+1)+' / '+page.paragraphs.length;
+    const fragment=document.createDocumentFragment();passageWords=[];activePreviewWord=null;
+    for(let i=block.start;i<block.end;i++){
+      const span=document.createElement('span');span.textContent=words[i];passageWords.push(span);fragment.append(span);if(i+1<block.end)fragment.append(document.createTextNode(' '));
+    }
+    $('passageText').replaceChildren(fragment);$('passageText').scrollTop=0;
+    const highlight=$('pageHighlight');highlight.hidden=!page.image||!block.box;
+    if(!highlight.hidden){const [x0,y0,x1,y1]=block.box;Object.assign(highlight.style,{left:x0*100+'%',top:y0*100+'%',width:(x1-x0)*100+'%',height:(y1-y0)*100+'%'});}
+    if(!page.image){for(let i=0;i<pageTextBlocks.length;i++)pageTextBlocks[i].classList.toggle('current',i===bi);keepVisible($('pageText'),pageTextBlocks[bi]);}
+  }
+  const current=passageWords[index-page.paragraphs[bi].start];
+  if(current&&current!==activePreviewWord){if(activePreviewWord)activePreviewWord.classList.remove('active-word');current.classList.add('active-word');activePreviewWord=current;keepVisible($('passageText'),current);}
+}
+function enlargeSource(){
+  const pi=rangeIndex(sourcePages,index);if(pi<0)return;
+  const dialog=$('sourceDialog');if(typeof dialog.showModal!=='function'){notice('Your browser does not support enlarged source review.');return;}
+  if(playing)pause('Paused for source page review. Press Play to resume.');
+  const page=sourcePages[pi],bi=rangeIndex(page.paragraphs,index),block=page.paragraphs[bi];
+  $('zoomTitle').textContent=page.label;$('zoomPaper').hidden=!page.image;$('zoomText').hidden=!!page.image;
+  if(page.image){
+    $('zoomImage').src=page.image;$('zoomHighlight').hidden=!block.box;
+    if(block.box){const [x0,y0,x1,y1]=block.box;Object.assign($('zoomHighlight').style,{left:x0*100+'%',top:y0*100+'%',width:(x1-x0)*100+'%',height:(y1-y0)*100+'%'});}
+  }else{
+    const fragment=document.createDocumentFragment();
+    for(let j=0;j<page.paragraphs.length;j++){
+      const b=page.paragraphs[j],p=document.createElement('p');
+      if(j===bi){p.className='current';p.append(document.createTextNode(words.slice(b.start,index).join(' ')+(index>b.start?' ':'')));const active=document.createElement('span');active.className='active-word';active.textContent=words[index];p.append(active,document.createTextNode((index+1<b.end?' ':'')+words.slice(index+1,b.end).join(' ')));}
+      else p.textContent=words.slice(b.start,b.end).join(' ');fragment.append(p);
+    }
+    $('zoomText').replaceChildren(fragment);
+  }
+  dialog.showModal();$('zoomBody').scrollTop=0;
+  if(!page.image)keepVisible($('zoomBody'),$('zoomText').querySelector('.current'));
+}
+function jumpSource(delta){const pi=rangeIndex(sourcePages,index),target=sourcePages[pi+delta];if(target)seekTo(target.start);}
+
+function resetRate(valid=true){rateStart=0;rateIndex=index;rateValid=valid;observedRate=null;updateRate();}
+function recordRate(position,now=performance.now()){
+  if(!rateValid)return;
+  if(!rateStart){rateStart=now;rateIndex=position;return;}
+  const elapsed=now-rateStart,advanced=position-rateIndex;
+  if(advanced>=2&&elapsed>=750){observedRate=advanced*60000/elapsed;updateRate();}
+}
+function updateRate(){
+  $('rateLabel').textContent=voiceOn?'Observed voice-sync pace':'Actual visual speed';
+  $('actualRate').textContent=observedRate===null?'—':Math.round(observedRate)+' WPM';
+  $('ratebox').dataset.status=observedRate===null?'':Math.abs(observedRate-wpm)/wpm<=.06?'ok':observedRate<wpm?'slow':'';
+  $('timingDetails').textContent=voiceOn?(!rateValid?'No reliable speech timing from this voice.':voiceWarning||'Target WPM is a request; the display follows speech boundaries.'):'Exact visual pacing. Turn on Voice to follow spoken words instead.';
+}
+function initVoiceRate(){voiceRate=clamp(wpm/180,.1,10);voiceWarning='';}
+function setFocusOnly(next){focusOnly=next&&layout==='desktop';shell.classList.toggle('focus-only',focusOnly);$('focusOnly').setAttribute('aria-pressed',String(focusOnly));$('focusOnly').textContent=focusOnly?'Show controls':'Hide controls';if(focusOnly)$('readerStage').focus({preventScroll:true});syncPreviewVisibility();}
+function updateFullscreen(){ $('fullscreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen'; }
+async function enterFullscreen(){
+  if(document.fullscreenElement)return;
+  if(!shell.requestFullscreen){notice('Full screen is unavailable in this browser. Desktop view is still active.');return;}
+  try{await shell.requestFullscreen();}catch(_){notice('Full screen is blocked by this browser. Desktop view is still active; use F11 to expand the browser.');}
+}
+function setLayout(next){
+  layout=next;shell.classList.toggle('desktop',next==='desktop');$('mobileMode').setAttribute('aria-pressed',String(next==='mobile'));$('desktopMode').setAttribute('aria-pressed',String(next==='desktop'));setFocusOnly(false);fitWord(splitWord(words[index]||''));
+  if(next==='desktop')enterFullscreen();else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+
+const interval=()=>60000/wpm;
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const notice=text=>{$('notice').textContent=text;};
+const graphemes=s=>segmenter?Array.from(segmenter.segment(s),item=>item.segment):Array.from(s);
+function splitWord(word){
+  const chars=graphemes(word), letters=[];
+  for(let i=0;i<chars.length;i++)if(/[\p{L}\p{N}]/u.test(chars[i]))letters.push(i);
+  const middle=letters.length?letters[Math.floor((letters.length-1)/2)]:Math.floor((chars.length-1)/2);
+  return [chars.slice(0,middle).join(''),chars[middle]||'',chars.slice(middle+1).join('')];
+}
+function fitWord(parts){
+  const line=$('wordline');
+  const max=layout==='desktop'?Math.min(116,Math.max(42,line.clientWidth*.13),Math.max(40,window.innerHeight*.145)):Math.min(62,Math.max(34,line.clientWidth*.155));
+  let size=max;
+  if(measure){
+    measure.font='650 '+max+'px system-ui, sans-serif';
+    const mid=measure.measureText(parts[1]).width;
+    const side=Math.max(measure.measureText(parts[0]).width,measure.measureText(parts[2]).width);
+    const needed=2*side+mid+8;
+    if(needed>line.clientWidth)size=Math.max(1,max*line.clientWidth/needed);
+  }
+  line.style.fontSize=size+'px';
+}
+function timeLabel(seconds){
+  seconds=Math.max(0,Math.ceil(seconds));
+  const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
+  return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(s).padStart(2,'0');
+}
+function render(){
+  const word=words[index]||'',parts=splitWord(word);
+  $('left').textContent=parts[0];$('pivot').textContent=parts[1];$('right').textContent=parts[2];
+  $('wordline').setAttribute('aria-label',word);fitWord(parts);
+  $('position').textContent=numberFormat.format(index+1)+' / '+numberFormat.format(words.length);
+  const progress=finished?100:index/words.length*100;
+  $('percent').textContent=Math.round(progress)+'%';$('progressFill').style.width=progress+'%';
+  $('remaining').textContent=finished?'0:00 left':voiceOn&&!observedRate?'Voice ETA pending':timeLabel((words.length-index)*60/(voiceOn?observedRate:wpm))+(voiceOn?' est. left':' left');
+  $('mode').textContent=mode;$('seek').value=String(index);
+  $('seek').setAttribute('aria-valuetext','Word '+(index+1)+' of '+words.length);
+  $('play').textContent=playing?'\u275A\u275A Pause':finished?'\u25B6 Replay':'\u25B6 Play';
+  $('play').setAttribute('aria-label',playing?'Pause':finished?'Replay':'Play');
+  $('prev').disabled=$('back10').disabled=index===0;
+  $('next').disabled=$('forward10').disabled=index===words.length-1;
+  $('interval').textContent=voiceOn?'Voice target':Math.round(interval())+' ms / word';
+  updateRate();renderPreview();
+}
+function clearActive(){
+  run++;
+  clearTimeout(timer);clearTimeout(watchdog);clearInterval(voiceTicker);
+  timer=watchdog=voiceTicker=null;
+  if(activeUtterance&&voiceSupported){activeUtterance=null;synth.cancel();}
+}
+function finish(){clearActive();playing=false;finished=true;mode='COMPLETE';render();notice('Document complete. Replay or move to an earlier word.');}
+function pause(message){clearActive();playing=false;mode='PAUSED';render();if(message)notice(message);}
+function visualStart(){
+  const token=run;mode='VISUAL';resetRate();render();notice('Exact visual WPM. Voice is off.');
+  const period=interval();
+  const started=performance.now();rateStart=started;rateIndex=index;deadline=started+period;
+  function tick(){
+    if(token!==run||!playing)return;
+    const now=performance.now();
+    if(now+0.5<deadline){timer=setTimeout(tick,Math.max(1,deadline-now));return;}
+    if(index>=words.length-1){recordRate(index+1,now);finish();return;}
+    index++;recordRate(index,now);render();
+    deadline+=period;
+    // Keep the absolute clock at the target WPM. After a major browser stall,
+    // rebase instead of skipping words or flashing several too quickly to read.
+    if(deadline-now<period*.45)deadline=now+period;
+    timer=setTimeout(tick,Math.max(0,deadline-performance.now()));
+  }
+  timer=setTimeout(tick,period);
+}
+function voiceKey(v){return v.voiceURI+'|'+v.name+'|'+v.lang;}
+function selectedVoice(){return voices.find(v=>voiceKey(v)===$('voiceSelect').value)||null;}
+function loadVoices(){
+  if(!voiceSupported)return;
+  const old=$('voiceSelect').value;
+  voices=synth.getVoices().slice().sort((a,b)=>Number(b.localService)-Number(a.localService)||a.name.localeCompare(b.name));
+  const select=$('voiceSelect');select.replaceChildren();
+  const defaultOption=document.createElement('option');defaultOption.value='';defaultOption.textContent='Browser default (may be remote)';select.append(defaultOption);
+  for(const v of voices){const option=document.createElement('option');option.value=voiceKey(v);option.textContent=v.name+' - '+v.lang+(v.localService?' (local)':' (may be remote)');select.append(option);}
+  if(old&&voices.some(v=>voiceKey(v)===old))select.value=old;
+  else{const local=voices.find(v=>v.localService&&v.lang.toLowerCase().startsWith('en'))||voices.find(v=>v.localService);if(local)select.value=voiceKey(local);}
+}
+function voiceStart(){
+  if(!voiceSupported){voiceOn=false;updateVoiceUI();visualStart();notice('Speech synthesis is unavailable. Continuing in visual mode.');return;}
+  const token=run, start=index;
+  // Short chunks prevent long-utterance limits and allow speed and seeking changes.
+  const desired=Math.min(45,Math.max(5,Math.round(wpm/60*7)));
+  let end=start, charCount=0;
+  const offsets=[];const chunk=[];
+  while(end<words.length&&chunk.length<desired){
+    const word=words[end];
+    if(chunk.length&&charCount+word.length>400)break;
+    offsets.push(charCount);chunk.push(word);charCount+=word.length+1;end++;
+  }
+  const utterance=new SpeechSynthesisUtterance(chunk.join(' '));
+  activeUtterance=utterance;
+  const v=selectedVoice();if(v){utterance.voice=v;utterance.lang=v.lang;}
+  utterance.rate=voiceRate??clamp(wpm/180,.1,10);
+  let beganAt=0,hasBoundary=false,lastBoundary=-1;
+  mode='VOICE';render();notice('Starting browser narration...');
+  const live=()=>token===run&&playing&&activeUtterance===utterance;
+  function fallback(message){
+    if(!live())return;
+    clearActive();voiceOn=false;updateVoiceUI();visualStart();notice(message);
+  }
+  utterance.onstart=()=>{
+    if(!live())return;
+    clearTimeout(watchdog);beganAt=performance.now();
+    notice('Voice enabled. Waiting for word timing from the selected voice.');
+    // Never fabricate a fast visual pace when speech timing is absent.
+    voiceTicker=setTimeout(()=>{
+      if(live()&&lastBoundary<0)fallback('This voice does not report word timing. Continuing in exact visual mode.');
+    },Math.max(2200,interval()*4));
+    watchdog=setTimeout(()=>fallback('Narration stopped responding. Continuing in visual mode.'),Math.max(30_000,chunk.length*1500));
+  };
+  utterance.onboundary=event=>{
+    if(!live()||(event.name&&event.name!=='word'))return;
+    let k=0;while(k+1<offsets.length&&offsets[k+1]<=event.charIndex)k++;
+    if(k<lastBoundary)return;
+    lastBoundary=k;
+    if(k>=0){
+      if(!hasBoundary)notice('Voice sync follows actual speech. Turn Voice off for exact visual speed.');
+      hasBoundary=true;clearInterval(voiceTicker);voiceTicker=null;
+    }
+    index=start+k;recordRate(index);render();
+  };
+  utterance.onend=()=>{
+    if(!live())return;
+    if(!hasBoundary||(chunk.length>1&&lastBoundary===0)){fallback('This voice did not provide reliable word timing. Continuing in exact visual mode.');return;}
+    clearInterval(voiceTicker);clearTimeout(watchdog);voiceTicker=watchdog=null;activeUtterance=null;
+    // Calibrate between short utterances using observed playback duration.
+    // Some browser voices clamp or ignore the requested rate; never claim exact sync.
+    const elapsed=performance.now()-beganAt;
+    if(beganAt&&hasBoundary&&elapsed>250&&chunk.length>=3){
+      const actual=chunk.length*60000/elapsed;
+      const adjustment=clamp(Math.pow(wpm/actual,.65),.70,1.50);
+      voiceRate=clamp(utterance.rate*adjustment,.1,10);
+      if(actual<wpm*.85&&voiceRate>=9.95)voiceWarning='This voice cannot reach the target. Turn Voice off for exact WPM.';
+      else if(actual<wpm*.9)voiceWarning='Adjusting speech rate toward target; voice may be limited.';
+      else voiceWarning='Voice-sync pace is measured, not guaranteed.';
+      if(rateValid)recordRate(end);
+    }
+    if(end>=words.length){index=words.length-1;finish();return;}
+    index=end;render();timer=setTimeout(()=>{if(token===run&&playing)voiceStart();},0);
+  };
+  utterance.onerror=()=>fallback('Narration is unavailable or was interrupted. Continuing in visual mode.');
+  watchdog=setTimeout(()=>fallback('Narration did not start. Continuing in visual mode.'),8000);
+  try{synth.speak(utterance);}catch(_){fallback('Narration is not supported here. Continuing in visual mode.');}
+}
+function start(){if(voiceOn){resetRate();voiceStart();}else visualStart();}
+function togglePlay(){
+  if(playing){pause('Paused. Press Play to continue from this word.');return;}
+  clearActive();if(finished){index=0;finished=false;}
+  playing=true;start();
+}
+function seekTo(n){
+  const wasPlaying=playing;clearActive();index=clamp(Math.round(n),0,words.length-1);finished=false;
+  mode=wasPlaying?(voiceOn?'VOICE':'VISUAL'):'PAUSED';resetRate();render();
+  if(wasPlaying)start();else notice('Position changed. Press Play to continue.');
+}
+function setSpeed(n){
+  if(!Number.isFinite(n))return;
+  const next=clamp(Math.round(n/10)*10,100,1000);
+  $('speed').value=String(next);$('speedNumber').value=String(next);
+  if(next===wpm)return;
+  wpm=next;initVoiceRate();resetRate();render();
+  if(playing){clearActive();start();}
+}
+function updateVoiceUI(){
+  $('voice').setAttribute('aria-pressed',String(voiceOn));$('voice').textContent=voiceOn?'\u{1F50A} Voice: on':'\u{1F50A} Voice: off';
+  $('voiceOptions').hidden=!voiceOn;updateRate();
+}
+$('previewToggle').addEventListener('click',()=>{previewByLayout[layout]=!previewByLayout[layout];syncPreviewVisibility();});
+$('sourceZoom').addEventListener('click',enlargeSource);$('closeZoom').addEventListener('click',()=>$('sourceDialog').close());
+$('sourcePrev').addEventListener('click',()=>jumpSource(-1));$('sourceNext').addEventListener('click',()=>jumpSource(1));
+$('mobileMode').addEventListener('click',()=>setLayout('mobile'));
+$('desktopMode').addEventListener('click',()=>setLayout('desktop'));
+$('fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else enterFullscreen();});
+$('focusOnly').addEventListener('click',()=>setFocusOnly(!focusOnly));
+$('readerStage').addEventListener('click',()=>{if(focusOnly)togglePlay();});
+document.addEventListener('fullscreenchange',()=>{updateFullscreen();fitWord(splitWord(words[index]||''));});
+$('docName').textContent=payload.name;$('docName').title=payload.name;
+$('seek').max=String(Math.max(0,words.length-1));$('seek').disabled=words.length<=1;
+$('play').addEventListener('click',togglePlay);
+$('speed').addEventListener('input',()=>setSpeed(Number($('speed').value)));
+$('speedNumber').addEventListener('change',()=>setSpeed(Number($('speedNumber').value)));
+$('speedNumber').addEventListener('keydown',e=>{if(e.key==='Enter')$('speedNumber').blur();});
+$('seek').addEventListener('input',()=>seekTo(Number($('seek').value)));
+$('prev').addEventListener('click',()=>seekTo(index-1));$('next').addEventListener('click',()=>seekTo(index+1));
+$('back10').addEventListener('click',()=>seekTo(index-10));$('forward10').addEventListener('click',()=>seekTo(index+10));
+$('reset').addEventListener('click',()=>{pause();index=0;finished=false;mode='READY';resetRate();render();notice('Restarted. Press Play to begin.');});
+$('voice').addEventListener('click',()=>{
+  if(!voiceSupported)return;
+  voiceOn=!voiceOn;initVoiceRate();resetRate();updateVoiceUI();
+  if(playing){clearActive();start();}else notice(voiceOn?'Voice enabled. Press Play to listen and read.':'Voice disabled. Visual mode is ready.');
+});
+$('voiceSelect').addEventListener('change',()=>{initVoiceRate();resetRate();if(playing&&voiceOn){clearActive();start();}});
+if(voiceSupported){loadVoices();if(synth.addEventListener)synth.addEventListener('voiceschanged',loadVoices);else synth.onvoiceschanged=loadVoices;}else{$('voice').disabled=true;$('voice').title='Speech synthesis is not supported by this browser';}
+document.addEventListener('keydown',e=>{
+  if($('sourceDialog').open||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input,select,textarea'))return;
+  if(e.key.toLowerCase()==='p'){e.preventDefault();previewByLayout[layout]=!previewByLayout[layout];syncPreviewVisibility();return;}
+  if(e.key.toLowerCase()==='h'&&layout==='desktop'){e.preventDefault();setFocusOnly(!focusOnly);return;}
+  if(e.target.closest('button'))return;
+  if(e.code==='Space'){e.preventDefault();togglePlay();}else if(e.key==='ArrowLeft'){e.preventDefault();seekTo(index-1);}else if(e.key==='ArrowRight'){e.preventDefault();seekTo(index+1);}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause('Paused while the tab was hidden. Press Play to resume.');});
+window.addEventListener('pagehide',clearActive);
+if(typeof ResizeObserver==='function'){new ResizeObserver(()=>fitWord(splitWord(words[index]||''))).observe($('wordline'));new ResizeObserver(fitPageImage).observe($('sourcePageViewport'));}
+initVoiceRate();render();updateVoiceUI();updateFullscreen();syncPreviewVisibility();
+</script>
+</body>
+</html>
