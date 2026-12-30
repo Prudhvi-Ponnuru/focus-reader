@@ -10,7 +10,7 @@
 
 /* V2: explicit layout choices and an uncluttered, viewport-centered desktop stage. */
 .layoutbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 12px}.layoutbuttons{display:flex;gap:4px;padding:3px;border:1px solid var(--border);background:#161c24;border-radius:12px}.layoutbuttons button{min-height:36px;padding:6px 13px;border:0;background:transparent;font-size:13px}.layoutbuttons button[aria-pressed=true]{background:#34404e;color:#fff}.fullscreen-button{min-height:36px;font-size:12px;padding:6px 10px}.ratebox{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:9px 10px;border-radius:8px;background:#10161e;font-size:12px;color:var(--muted)}.ratebox strong{color:var(--text);font-size:15px;font-variant-numeric:tabular-nums}.ratebox[data-status=slow] strong{color:#ffba84}.ratebox[data-status=ok] strong{color:#a9dfc2}.ratebox span:first-child{max-width:68%}.mode-details{font-size:11px;margin:6px 0 0;color:var(--muted)}.desktop-only{display:none}.reader-tip{pointer-events:none}.reader:focus{outline:none}.reader .bottom{position:absolute;bottom:17px;left:14px;right:14px;width:auto}.shell.desktop{width:100%;max-width:none;margin:0;padding:0;min-height:100vh;position:relative;background:#10141a;overflow:hidden}.desktop .layoutbar{position:absolute;z-index:5;top:12px;left:24px;right:24px;margin:0}.desktop .reader{border:0;border-radius:0;aspect-ratio:auto;height:100vh;min-height:560px;padding:0;background:radial-gradient(ellipse at center,#1b2430 0%,#10141a 70%)}.desktop .reader .top{position:absolute;top:68px;left:32px;right:32px;width:auto}.desktop .wordline{left:24px;right:24px}.desktop .reader-tip{top:calc(50% + clamp(95px,13vh,135px))}.desktop .pivot::before,.desktop .pivot::after{height:15px}.desktop .reader .bottom{bottom:10px;left:32px;right:32px}.desktop .controls{position:absolute;z-index:3;bottom:41px;left:50%;transform:translateX(-50%);width:min(980px,calc(100% - 48px));margin:0;padding:13px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:#181e27eF;box-shadow:0 12px 40px #0005}.desktop .controls .group{margin:0}.desktop .keys{display:none}.desktop .desktop-only{display:inline-flex;align-items:center;justify-content:center}.desktop .notice{min-height:0;margin:5px 0 0}.desktop .voice-options p{display:none}.desktop .voice-options{margin-top:6px}.desktop .voice-options select{padding:5px 8px}.desktop .transport{margin-top:4px}.desktop .lower{margin-top:6px}.desktop .controls button{min-height:36px}.desktop .reader .progress-line{height:4px}.desktop.focus-only .controls{display:none}.desktop.focus-only .reader-tip{display:none}.desktop.focus-only .reader .top{opacity:0}.desktop.focus-only .reader .bottom{opacity:0}.desktop.focus-only .progress-line{opacity:.3}.desktop.focus-only .layoutbar{opacity:.18;transition:opacity .15s}.desktop.focus-only .layoutbar:hover,.desktop.focus-only .layoutbar:focus-within{opacity:1}.desktop .layout-actions{display:flex;gap:6px}.shell:fullscreen{width:100%;max-width:none;height:100%;margin:0;padding:0;background:#10141a;overflow:auto}.shell:fullscreen.desktop .reader{height:100%;min-height:100vh}.shell:fullscreen:not(.desktop){display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;overflow:auto}.shell:fullscreen:not(.desktop) .reader,.shell:fullscreen:not(.desktop) .controls,.shell:fullscreen:not(.desktop) .layoutbar{width:min(100%,408px)}.shell:fullscreen:not(.desktop) .reader{flex-shrink:0}.desktop .wordline{z-index:2}.desktop .controls .notice{max-width:100%}
-@media(max-height:700px){.desktop .controls{bottom:28px;padding:8px 12px;gap:10px}.desktop .controls .mode-details,.desktop .controls .voice-options,.desktop .controls .notice{display:none}.desktop .reader-tip{display:none}.desktop .reader .top{top:60px}.desktop .ratebox{margin-top:3px;padding:4px 8px}.desktop .group input[type=range]{margin:4px 0}.desktop .reader{min-height:0}.desktop .controls button{min-height:30px;font-size:12px}.desktop .reader .bottom{bottom:6px}}
+@media(max-height:700px){.desktop .controls{bottom:28px;padding:8px 12px;gap:10px}.desktop .controls .mode-details{display:none}.desktop .controls .voice-options:not([hidden]){display:block}.desktop .controls .notice{display:block}.desktop .reader-tip{display:none}.desktop .reader .top{top:60px}.desktop .ratebox{margin-top:3px;padding:4px 8px}.desktop .group input[type=range]{margin:4px 0}.desktop .reader{min-height:0}.desktop .controls button{min-height:30px;font-size:12px}.desktop .reader .bottom{bottom:6px}}
 @media(max-width:680px){.desktop .layoutbar{left:10px;right:10px}.desktop .layoutbuttons button{padding:5px 8px}.desktop .fullscreen-button{padding:5px 7px}.desktop .controls{width:calc(100% - 20px);grid-template-columns:1fr;gap:8px;bottom:32px}.desktop .reader .top{left:14px;right:14px}.desktop .reader .bottom{left:14px;right:14px}.desktop .controls .notice,.desktop .controls .mode-details{display:none}.desktop .reader-tip{display:none}.desktop .controls .group input[type=range]{margin:4px 0}.desktop .controls .ratebox{padding:4px 8px}.desktop .controls .group .sub{font-size:11px}.desktop .controls .voice-options{display:none}.desktop .controls button{min-height:32px}.desktop .controls .transport{margin-top:4px}.desktop .controls .lower{margin-top:5px}}
 
 /* V3 source preview: separate from the absolute, centered word stage. */
@@ -63,7 +63,7 @@
     <div class="lower"><button id="reset">&#8634; Restart</button><button id="voice" aria-pressed="false">&#128266; Voice: off</button></div>
     <div class="voice-options" id="voiceOptions" hidden>
       <label for="voiceSelect">Narrator voice</label><select id="voiceSelect"><option value="">Browser default</option></select>
-      <p>Voice sync follows actual speech. The app adjusts the requested speech rate and measures word progress; voices may cap their speed. For exact visual WPM, turn Voice off. Remote voices may transmit text.</p>
+      <p>Voice follows word timing when supported; otherwise the displayed position is estimated while narration continues. Observed WPM is measured after spoken chunks, not guaranteed. For exact visual WPM, turn Voice off. Remote voices may transmit text.</p>
     </div>
     <p class="notice" id="notice" role="status">Visual mode uses the selected word interval. Voice is off.</p>
   </div>
@@ -85,6 +85,8 @@ const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,
 const measure=document.createElement('canvas').getContext('2d');
 const numberFormat=new Intl.NumberFormat();
 let layout='mobile',focusOnly=false,rateStart=0,rateIndex=0,rateValid=true,observedRate=null,voiceRate=null,voiceWarning='';
+let voiceTiming='pending',voicePace=null,voiceChoice,voiceRetry=0;
+const noveltyNames=/^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|junior|kathy|organ|princess|ralph|superstar|trinoids|whisper|wobble|zarvox|fred)$/i;
 
 // The source index contains ranges, not a duplicate copy of every word.
 // Binary search keeps seeking fast even in very long books.
@@ -182,12 +184,12 @@ function recordRate(position,now=performance.now()){
   if(advanced>=2&&elapsed>=750){observedRate=advanced*60000/elapsed;updateRate();}
 }
 function updateRate(){
-  $('rateLabel').textContent=voiceOn?'Observed voice-sync pace':'Actual visual speed';
+  $('rateLabel').textContent=voiceOn?'Observed narration pace':'Actual visual speed';
   $('actualRate').textContent=observedRate===null?'—':Math.round(observedRate)+' WPM';
   $('ratebox').dataset.status=observedRate===null?'':Math.abs(observedRate-wpm)/wpm<=.06?'ok':observedRate<wpm?'slow':'';
-  $('timingDetails').textContent=voiceOn?(!rateValid?'No reliable speech timing from this voice.':voiceWarning||'Target WPM is a request; the display follows speech boundaries.'):'Exact visual pacing. Turn on Voice to follow spoken words instead.';
+  $('timingDetails').textContent=voiceOn?((voiceTiming==='estimated'?'Compatibility mode: word position estimated. ':voiceTiming==='boundary'?'Following reported word timing. ':'Waiting for speech timing. ')+(voiceWarning||'Target WPM is a request. Measured after each spoken chunk.')):'Exact visual pacing. Turn on Voice to follow spoken words instead.';
 }
-function initVoiceRate(){voiceRate=clamp(wpm/180,.1,10);voiceWarning='';}
+function initVoiceRate(){voiceRate=clamp(wpm/180,.1,10);voiceWarning='';voiceTiming='pending';voicePace=null;voiceRetry=0;}
 function setFocusOnly(next){focusOnly=next&&layout==='desktop';shell.classList.toggle('focus-only',focusOnly);$('focusOnly').setAttribute('aria-pressed',String(focusOnly));$('focusOnly').textContent=focusOnly?'Show controls':'Hide controls';if(focusOnly)$('readerStage').focus({preventScroll:true});syncPreviewVisibility();}
 function updateFullscreen(){ $('fullscreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen'; }
 async function enterFullscreen(){
@@ -236,7 +238,7 @@ function render(){
   const progress=finished?100:index/words.length*100;
   $('percent').textContent=Math.round(progress)+'%';$('progressFill').style.width=progress+'%';
   $('remaining').textContent=finished?'0:00 left':voiceOn&&!observedRate?'Voice ETA pending':timeLabel((words.length-index)*60/(voiceOn?observedRate:wpm))+(voiceOn?' est. left':' left');
-  $('mode').textContent=mode;$('seek').value=String(index);
+  $('mode').textContent=mode==='VOICE'&&voiceTiming==='estimated'?'VOICE · EST.':mode;$('seek').value=String(index);
   $('seek').setAttribute('aria-valuetext','Word '+(index+1)+' of '+words.length);
   $('play').textContent=playing?'\u275A\u275A Pause':finished?'\u25B6 Replay':'\u25B6 Play';
   $('play').setAttribute('aria-label',playing?'Pause':finished?'Replay':'Play');
@@ -273,84 +275,122 @@ function visualStart(){
 }
 function voiceKey(v){return v.voiceURI+'|'+v.name+'|'+v.lang;}
 function selectedVoice(){return voices.find(v=>voiceKey(v)===$('voiceSelect').value)||null;}
+function isEnglish(v){return /^en(?:[-_]|$)/i.test(v.lang);}
+function isNovelty(v){return noveltyNames.test(v.name.trim());}
+function voiceRank(v){
+  // Prefer ordinary local English narrators, never novelty voices by default.
+  return (v.localService?0:1000)+(isEnglish(v)?0:100)+(isNovelty(v)?500:0)
+    + (v.default?0:10) - (/samantha|daniel|karen|rishi|serena|moira|tessa|alex|zira|david|aria|jenny|natural|enhanced|premium/i.test(v.name)?5:0);
+}
 function loadVoices(){
   if(!voiceSupported)return;
-  const old=$('voiceSelect').value;
-  voices=synth.getVoices().slice().sort((a,b)=>Number(b.localService)-Number(a.localService)||a.name.localeCompare(b.name));
+  let available;
+  try{available=synth.getVoices();}catch(_){return;}
+  if(!available.length&&voices.length)return; // Some browsers briefly return an empty list.
+  const previous=$('voiceSelect').value;
+  voices=available.slice().sort((a,b)=>voiceRank(a)-voiceRank(b)||a.name.localeCompare(b.name));
   const select=$('voiceSelect');select.replaceChildren();
   const defaultOption=document.createElement('option');defaultOption.value='';defaultOption.textContent='Browser default (may be remote)';select.append(defaultOption);
-  for(const v of voices){const option=document.createElement('option');option.value=voiceKey(v);option.textContent=v.name+' - '+v.lang+(v.localService?' (local)':' (may be remote)');select.append(option);}
-  if(old&&voices.some(v=>voiceKey(v)===old))select.value=old;
-  else{const local=voices.find(v=>v.localService&&v.lang.toLowerCase().startsWith('en'))||voices.find(v=>v.localService);if(local)select.value=voiceKey(local);}
+  const groups=[['Recommended English (local)',v=>isEnglish(v)&&v.localService&&!isNovelty(v)],['Other English voices',v=>isEnglish(v)&&!v.localService&&!isNovelty(v)],['Other languages',v=>!isEnglish(v)&&!isNovelty(v)],['Novelty / character voices',isNovelty]];
+  for(const [label,match] of groups){
+    const group=document.createElement('optgroup');group.label=label;
+    for(const v of voices.filter(match)){const option=document.createElement('option');option.value=voiceKey(v);option.textContent=v.name+' - '+v.lang+(v.localService?' (local)':' (may be remote)');group.append(option);}
+    if(group.children.length)select.append(group);
+  }
+  if(voiceChoice!==undefined&&(voiceChoice===''||voices.some(v=>voiceKey(v)===voiceChoice)))select.value=voiceChoice;
+  else if(playing&&voiceOn&&voices.some(v=>voiceKey(v)===previous))select.value=previous;
+  else{const local=voices.find(v=>v.localService&&isEnglish(v)&&!isNovelty(v));select.value=local?voiceKey(local):'';}
 }
 function voiceStart(){
-  if(!voiceSupported){voiceOn=false;updateVoiceUI();visualStart();notice('Speech synthesis is unavailable. Continuing in visual mode.');return;}
+  if(!voiceSupported){pause('Speech synthesis is unavailable on this browser. Turn Voice off for visual reading.');return;}
   const token=run, start=index;
-  // Short chunks prevent long-utterance limits and allow speed and seeking changes.
-  const desired=Math.min(45,Math.max(5,Math.round(wpm/60*7)));
+  // Short, calibrated chunks reduce mobile synthesis stalls without speaking every word separately.
+  const desired=Math.min(18,Math.max(4,Math.round((voicePace||Math.min(wpm,300))/60*3.5)));
   let end=start, charCount=0;
   const offsets=[];const chunk=[];
   while(end<words.length&&chunk.length<desired){
     const word=words[end];
-    if(chunk.length&&charCount+word.length>400)break;
+    if(chunk.length&&charCount+word.length>230)break;
     offsets.push(charCount);chunk.push(word);charCount+=word.length+1;end++;
   }
   const utterance=new SpeechSynthesisUtterance(chunk.join(' '));
   activeUtterance=utterance;
   const v=selectedVoice();if(v){utterance.voice=v;utterance.lang=v.lang;}
   utterance.rate=voiceRate??clamp(wpm/180,.1,10);
-  let beganAt=0,hasBoundary=false,lastBoundary=-1;
+  let beganAt=null,lastBoundary=-1,lastBoundaryAt=0,started=false;
   mode='VOICE';render();notice('Starting browser narration...');
   const live=()=>token===run&&playing&&activeUtterance===utterance;
-  function fallback(message){
+  const estimateInterval=()=>60000/Math.max(40,voicePace||wpm);
+  function fail(reason,retryable=false){
     if(!live())return;
-    clearActive();voiceOn=false;updateVoiceUI();visualStart();notice(message);
+    // Never skip a chunk whose speech failed. Resume at the last confirmed word,
+    // or repeat from the chunk start if all progress was estimated.
+    const resumeAt=start+Math.max(0,lastBoundary);
+    clearActive();index=resumeAt;voiceTiming='pending';
+    if(retryable&&voiceRetry<1){
+      voiceRetry++;render();notice('Narration interrupted. Retrying once from the last confirmed word...');
+      const retryToken=run;timer=setTimeout(()=>{if(retryToken===run&&playing&&voiceOn)voiceStart();},300);return;
+    }
+    pause('Narration paused ('+reason+'). Voice stays on. Press Play to retry, or choose another voice.');
   }
   utterance.onstart=()=>{
-    if(!live())return;
-    clearTimeout(watchdog);beganAt=performance.now();
-    notice('Voice enabled. Waiting for word timing from the selected voice.');
-    // Never fabricate a fast visual pace when speech timing is absent.
-    voiceTicker=setTimeout(()=>{
-      if(live()&&lastBoundary<0)fallback('This voice does not report word timing. Continuing in exact visual mode.');
-    },Math.max(2200,interval()*4));
-    watchdog=setTimeout(()=>fallback('Narration stopped responding. Continuing in visual mode.'),Math.max(30_000,chunk.length*1500));
+    if(!live()||started)return;
+    started=true;clearTimeout(watchdog);beganAt=performance.now();lastBoundaryAt=beganAt;
+    notice(voiceTiming==='estimated'?'Compatibility mode: narration continues; highlighted words are approximate.':'Narration active. Detecting word timing...');
+    // A missing boundary event is not an audio error. Keep the utterance alive
+    // and estimate progress only when confirmed word timing is unavailable/stale.
+    voiceTicker=setInterval(()=>{
+      if(!live()||beganAt===null)return;
+      const now=performance.now(),step=estimateInterval();
+      const grace=Math.max(600,Math.min(1800,step*2.5));
+      if(now-lastBoundaryAt<grace)return;
+      if(voiceTiming!=='estimated'){
+        voiceTiming='estimated';notice('Compatibility mode: narration continues; highlighted words are approximate.');
+      }
+      const predicted=lastBoundary<0?Math.floor((now-beganAt)/step):lastBoundary+Math.floor((now-lastBoundaryAt)/step);
+      const next=start+clamp(predicted,0,chunk.length-1);
+      if(index!==next){index=next;render();}else updateRate();
+    },60);
+    watchdog=setTimeout(()=>fail('speech timed out',true),Math.max(30000,chunk.length*2500));
   };
   utterance.onboundary=event=>{
-    if(!live()||(event.name&&event.name!=='word'))return;
+    if(!live()||(event.name&&event.name!=='word')||!Number.isFinite(event.charIndex)||event.charIndex<0||event.charIndex>=utterance.text.length)return;
     let k=0;while(k+1<offsets.length&&offsets[k+1]<=event.charIndex)k++;
-    if(k<lastBoundary)return;
-    lastBoundary=k;
-    if(k>=0){
-      if(!hasBoundary)notice('Voice sync follows actual speech. Turn Voice off for exact visual speed.');
-      hasBoundary=true;clearInterval(voiceTicker);voiceTicker=null;
-    }
-    index=start+k;recordRate(index);render();
+    if(k<=lastBoundary)return;
+    lastBoundary=k;lastBoundaryAt=performance.now();
+    // An event for only the first word is not proof of reliable word timing.
+    if(k>0){voiceTiming='boundary';notice('Following reported word timing. Voice speed may be limited.');}
+    index=start+k;render();
   };
   utterance.onend=()=>{
     if(!live())return;
-    if(!hasBoundary||(chunk.length>1&&lastBoundary===0)){fallback('This voice did not provide reliable word timing. Continuing in exact visual mode.');return;}
-    clearInterval(voiceTicker);clearTimeout(watchdog);voiceTicker=watchdog=null;activeUtterance=null;
-    // Calibrate between short utterances using observed playback duration.
-    // Some browser voices clamp or ignore the requested rate; never claim exact sync.
-    const elapsed=performance.now()-beganAt;
-    if(beganAt&&hasBoundary&&elapsed>250&&chunk.length>=3){
+    clearInterval(voiceTicker);clearTimeout(watchdog);voiceTicker=watchdog=null;activeUtterance=null;voiceRetry=0;
+    // A completed utterance is useful evidence even on browsers without word events.
+    // Measure the spoken chunk duration; never label estimated word positions as exact.
+    const elapsed=beganAt===null?0:performance.now()-beganAt;
+    if(lastBoundary<chunk.length-1&&chunk.length>1)voiceTiming='estimated';
+    if(elapsed>150){
       const actual=chunk.length*60000/elapsed;
-      const adjustment=clamp(Math.pow(wpm/actual,.65),.70,1.50);
-      voiceRate=clamp(utterance.rate*adjustment,.1,10);
+      observedRate=actual;voicePace=voicePace===null?actual:.6*voicePace+.4*actual;
+      if(chunk.length>=3){
+        const adjustment=clamp(Math.pow(wpm/actual,.65),.70,1.50);
+        voiceRate=clamp(utterance.rate*adjustment,.1,10);
+      }
       if(actual<wpm*.85&&voiceRate>=9.95)voiceWarning='This voice cannot reach the target. Turn Voice off for exact WPM.';
       else if(actual<wpm*.9)voiceWarning='Adjusting speech rate toward target; voice may be limited.';
-      else voiceWarning='Voice-sync pace is measured, not guaranteed.';
-      if(rateValid)recordRate(end);
+      else voiceWarning='Spoken chunk pace measured; exact WPM is not guaranteed.';
     }
     if(end>=words.length){index=words.length-1;finish();return;}
     index=end;render();timer=setTimeout(()=>{if(token===run&&playing)voiceStart();},0);
   };
-  utterance.onerror=()=>fallback('Narration is unavailable or was interrupted. Continuing in visual mode.');
-  watchdog=setTimeout(()=>fallback('Narration did not start. Continuing in visual mode.'),8000);
-  try{synth.speak(utterance);}catch(_){fallback('Narration is not supported here. Continuing in visual mode.');}
+  utterance.onerror=event=>{
+    const reason=event?.error||'speech engine error';
+    fail(reason,['interrupted','canceled','audio-busy','network','synthesis-failed'].includes(reason));
+  };
+  watchdog=setTimeout(()=>fail('speech did not start'),8000);
+  try{synth.speak(utterance);}catch(_){fail('speech unavailable');}
 }
-function start(){if(voiceOn){resetRate();voiceStart();}else visualStart();}
+function start(){if(voiceOn){resetRate();voiceRetry=0;voiceTiming='pending';voiceStart();}else visualStart();}
 function togglePlay(){
   if(playing){pause('Paused. Press Play to continue from this word.');return;}
   clearActive();if(finished){index=0;finished=false;}
@@ -397,7 +437,7 @@ $('voice').addEventListener('click',()=>{
   voiceOn=!voiceOn;initVoiceRate();resetRate();updateVoiceUI();
   if(playing){clearActive();start();}else notice(voiceOn?'Voice enabled. Press Play to listen and read.':'Voice disabled. Visual mode is ready.');
 });
-$('voiceSelect').addEventListener('change',()=>{initVoiceRate();resetRate();if(playing&&voiceOn){clearActive();start();}});
+$('voiceSelect').addEventListener('change',()=>{voiceChoice=$('voiceSelect').value;initVoiceRate();resetRate();if(playing&&voiceOn){clearActive();start();}});
 if(voiceSupported){loadVoices();if(synth.addEventListener)synth.addEventListener('voiceschanged',loadVoices);else synth.onvoiceschanged=loadVoices;}else{$('voice').disabled=true;$('voice').title='Speech synthesis is not supported by this browser';}
 document.addEventListener('keydown',e=>{
   if($('sourceDialog').open||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input,select,textarea'))return;
